@@ -1,6 +1,7 @@
 
 package com.leonardosironi.flowops.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -32,16 +33,34 @@ public class SecurityConfig {
 
         return http
                 .csrf(csrf -> csrf.disable())
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
+
                 .authorizeHttpRequests(auth -> auth
 
-                        // Cadastro e login públicos
-                        .requestMatchers(HttpMethod.POST, "/employees")
-                        .permitAll()
+                        // Permitir encaminhamento interno de erros
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+
+                        // Swagger / OpenAPI
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+
+                        // Cadastro público
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/employees"
+                        ).permitAll()
+
+                        // Autenticação pública
                         .requestMatchers("/auth/**")
                         .permitAll()
 
@@ -53,10 +72,12 @@ public class SecurityConfig {
                         ).hasAnyRole("EMPLOYEE", "MANAGER")
 
                         // Criar tarefas: somente gerente
-                        .requestMatchers(HttpMethod.POST, "/tasks")
-                        .hasRole("MANAGER")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/tasks"
+                        ).hasRole("MANAGER")
 
-                        // Operações administrativas: somente gerente
+                        // Operações administrativas
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/tasks/*/assign/*",
@@ -75,6 +96,7 @@ public class SecurityConfig {
                         // Demais rotas exigem autenticação
                         .anyRequest().authenticated()
                 )
+
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt ->
                                 jwt.jwtAuthenticationConverter(
@@ -82,6 +104,7 @@ public class SecurityConfig {
                                 )
                         )
                 )
+
                 .build();
     }
 }
