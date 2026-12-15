@@ -2,76 +2,94 @@
 
 ![Java](https://img.shields.io/badge/Java-21+-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-brightgreen)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
-![JPA](https://img.shields.io/badge/Spring%20Data-JPA-green)
-![Hibernate](https://img.shields.io/badge/Hibernate-ORM-yellow)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-green)
 ![Flyway](https://img.shields.io/badge/Flyway-Migrations-red)
-![JUnit](https://img.shields.io/badge/JUnit-5-green)
-![Mockito](https://img.shields.io/badge/Mockito-Testing-blue)
-![Tests](https://img.shields.io/badge/Tests-35%20Passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-36-brightgreen)
 
-FlowOps is a **Business Process Automation and Workflow Management Platform** developed with Java, Spring Boot, PostgreSQL, and modern backend development practices.
+**FlowOps is a backend application for task management and business workflow organization**, built with Java 21, Spring Boot, PostgreSQL, and Spring Security.
 
-The project focuses on building a structured and maintainable backend application, applying object-oriented programming, REST API design, relational database persistence, automated testing, and layered architecture.
+The platform provides employee management, task assignment, task execution, review workflows, and role-based access control through JWT authentication.
 
-FlowOps is being developed incrementally, evolving from a pure Java application into a production-oriented backend system.
+The project focuses on backend engineering practices, including layered architecture, REST API design, relational persistence, database migrations, automated testing, and application security.
 
 ---
 
 ## Problem
 
-Many companies still manage internal processes using spreadsheets, emails, messaging applications, and manual controls.
+Many organizations manage internal processes using spreadsheets, emails, and messaging applications.
 
-This can result in:
+This can lead to:
 
-- Delayed tasks
-- Forgotten responsibilities
+- Delayed tasks and missed deadlines
+- Unclear task ownership
 - Duplicated work
-- Lack of visibility over deadlines
-- Difficulty tracking task ownership
-- Inefficient workflow management
+- Limited workflow visibility
+- Difficulty tracking task progress
 
-FlowOps aims to centralize these processes into a structured platform for task management, employee assignments, and business workflow automation.
+FlowOps aims to centralize these operations in a structured task management platform.
 
----
+## Features
 
-## Current Features
+### Task Management
 
-The current version supports:
-
-- Create tasks
-- List tasks
-- Find tasks by ID
+- Create and retrieve tasks
 - Assign employees to tasks
-- Start tasks
-- Complete tasks
+- Start and complete tasks
 - Cancel tasks
-- Approve task reviews
-- Reject task reviews
-- Create employees
-- Validate API requests
-- Handle business and resource errors
-- Persist data using PostgreSQL
-- Manage database migrations with Flyway
-- Execute automated tests
+- Approve or reject completed tasks
+- Track task deadlines and priorities
+- Enforce business rules for task transitions
 
----
+### Employee Management
+
+- Register employees
+- Associate employees with tasks
+- Authenticate users through email and password
+
+### Security
+
+- JWT-based authentication
+- BCrypt password hashing
+- Role-based authorization
+- Employee and Manager roles
+- Protected REST endpoints
+- Stateless authentication
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.x |
+| API | Spring Web MVC, REST |
+| Security | Spring Security, OAuth2 Resource Server, JWT |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | PostgreSQL |
+| Migrations | Flyway |
+| Validation | Jakarta Validation |
+| API Documentation | SpringDoc OpenAPI, Swagger UI |
+| Testing | JUnit, Spring Boot Test, MockMvc |
+| Build | Maven |
 
 ## Architecture
 
-FlowOps follows a layered architecture with clear separation of responsibilities.
+FlowOps follows a layered architecture that separates HTTP handling, business logic, domain entities, and persistence.
 
 ```text
 HTTP Request
      |
      v
-Controller
+Controller Layer
      |
      v
-Service
+Service Layer
      |
      v
-Repository
+Domain Layer
+     |
+     v
+Repository Layer
      |
      v
 Spring Data JPA
@@ -83,68 +101,105 @@ Hibernate
 PostgreSQL
 ```
 
-### Controller Layer
+### Main Components
 
-Responsible for receiving HTTP requests, validating input DTOs, and returning API responses.
+- **Controller:** Handles HTTP requests and API responses.
+- **Service:** Coordinates application operations and business rules.
+- **Domain:** Contains entities, enumerations, and domain behavior.
+- **Repository:** Provides database access through Spring Data JPA.
+- **DTO:** Defines request and response structures.
+- **Configuration:** Contains application and security configuration.
 
-### Service Layer
+## Security and Authorization
 
-Coordinates application operations, business rules, and transactions.
+FlowOps uses stateless authentication with JSON Web Tokens (JWT).
 
-### Domain Layer
+Passwords are hashed using BCrypt, and authenticated users receive a signed JWT containing their identity and role.
 
-Contains the main entities, enumerations, and business behavior.
+### Roles
 
-### Repository Layer
+| Role | Permissions |
+|---|---|
+| EMPLOYEE | Access tasks, start tasks, and complete tasks |
+| MANAGER | Access tasks, create tasks, assign employees, and manage task reviews and cancellations |
 
-Provides database access through Spring Data JPA repositories.
+### Authorization Rules
 
-### DTO Layer
+| Operation | Permission |
+|---|---|
+| Employee registration | Public |
+| Authentication | Public |
+| Retrieve tasks | EMPLOYEE / MANAGER |
+| Create tasks | MANAGER |
+| Assign employees | MANAGER |
+| Start tasks | EMPLOYEE / MANAGER |
+| Complete tasks | EMPLOYEE / MANAGER |
+| Approve reviews | MANAGER |
+| Reject reviews | MANAGER |
+| Cancel tasks | MANAGER |
 
-Controls the data received and returned by the API.
+Authorization is enforced by Spring Security at the HTTP endpoint level.
 
-### Exception Handling
+### Security Validation
 
-Centralizes error handling and maps application exceptions to appropriate HTTP responses.
+The following authorization scenarios were manually verified through Swagger UI:
 
----
+- Successful manager authentication: `200 OK`
+- Manager creating a task: `201 Created`
+- Employee attempting to create a task: `403 Forbidden`
 
-## Technologies
+## REST API
 
-### Backend
+### Authentication
 
-- Java 21
-- Spring Boot 4.x
-- Spring Web MVC
-- Spring Data JPA
-- Hibernate
-- Jakarta Validation
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/login` | Authenticate and generate JWT |
 
-### Database
+### Tasks
 
-- PostgreSQL
-- Flyway
-- SQL
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/tasks` | Retrieve all tasks |
+| GET | `/tasks/{id}` | Retrieve task by ID |
+| POST | `/tasks` | Create a task |
+| PATCH | `/tasks/{id}/assign/{employeeId}` | Assign employee |
+| PATCH | `/tasks/{id}/start` | Start task |
+| PATCH | `/tasks/{id}/complete` | Complete task |
+| PATCH | `/tasks/{id}/approve` | Approve review |
+| PATCH | `/tasks/{id}/reject` | Reject review |
+| PATCH | `/tasks/{id}/cancel` | Cancel task |
 
-### Testing
+### Employees
 
-- JUnit
-- Mockito
-- Spring MockMvc
-- Spring Boot Test
-- PostgreSQL integration testing
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/employees` | Register employee |
 
-### Development Tools
+## API Documentation
 
-- Maven
-- Git
-- GitHub
-- IntelliJ IDEA
-- pgAdmin
+FlowOps uses SpringDoc OpenAPI to generate interactive API documentation.
 
----
+After starting the application, access:
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+The Swagger interface supports Bearer JWT authorization for testing protected endpoints.
 
 ## Domain Model
+
+### Employee
+
+Represents a platform user.
+
+Main attributes:
+
+- ID
+- Name
+- Email
+- Password hash
+- Role
 
 ### Task
 
@@ -157,23 +212,13 @@ Main attributes:
 - Description
 - Deadline
 - Priority
-- Current status
+- Status
 - Review status
 - Assigned employee
 
-### Employee
-
-Represents an employee who can be assigned to tasks.
-
-Main attributes:
-
-- ID
-- Name
-- Email
-
 ### Business Rules
 
-FlowOps implements rules such as:
+The application enforces rules such as:
 
 - Tasks must have an assigned employee before being started.
 - Only tasks in progress can be completed.
@@ -181,197 +226,15 @@ FlowOps implements rules such as:
 - Task reviews can be approved or rejected.
 - Completed tasks cannot be canceled.
 - Canceled or completed tasks cannot be reassigned.
-- Overdue tasks are identified based on their deadlines and current status.
+- Overdue tasks are identified based on deadlines and task status.
 
-These rules are implemented in the domain model.
+## Database and Persistence
 
----
+FlowOps uses PostgreSQL for relational data persistence.
 
-## Persistence
+Spring Data JPA provides repository abstractions, while Hibernate handles object-relational mapping.
 
-The initial version of FlowOps stored tasks only in application memory.
-
-```text
-TaskService
-    |
-    v
-List<Task>
-    |
-    v
-Application Memory
-```
-
-The current implementation uses persistent storage with PostgreSQL.
-
-```text
-TaskService
-    |
-    v
-TaskRepository
-    |
-    v
-Spring Data JPA
-    |
-    v
-Hibernate
-    |
-    v
-PostgreSQL
-```
-
-Spring Data JPA provides repository abstractions, while Hibernate handles object-relational mapping and entity persistence.
-
----
-
-## Entity Relationships
-
-A task can be assigned to one employee, while an employee can be responsible for multiple tasks.
-
-This relationship is represented by `@ManyToOne`.
-
-```text
-Task 1 ----|
-Task 2 ----|----> Employee
-Task 3 ----|
-```
-
-The database uses a foreign key:
-
-```text
-task.employee_in_charge_id
-             |
-             v
-         employee.id
-```
-
-This relationship maintains referential integrity between tasks and employees.
-
----
-
-## REST API
-
-### Task Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /tasks | Retrieve all tasks |
-| GET | /tasks/{id} | Retrieve task by ID |
-| POST | /tasks | Create a new task |
-| PATCH | /tasks/{id}/assign/{employeeId} | Assign employee |
-| PATCH | /tasks/{id}/start | Start task |
-| PATCH | /tasks/{id}/complete | Complete task |
-| PATCH | /tasks/{id}/approve | Approve review |
-| PATCH | /tasks/{id}/reject | Reject review |
-| PATCH | /tasks/{id}/cancel | Cancel task |
-
-### Employee Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /employees | Create employee |
-
-### Create Task Example
-
-Request:
-
-```http
-POST /tasks
-Content-Type: application/json
-```
-
-Body:
-
-```json
-{
-  "title": "Implement automated tests",
-  "description": "Create JUnit and Mockito tests",
-  "deadline": "2026-12-20",
-  "priority": "HIGH"
-}
-```
-
-### Create Employee Example
-
-```http
-POST /employees
-Content-Type: application/json
-```
-
-Body:
-
-```json
-{
-  "name": "Example Employee",
-  "email": "employee@example.com"
-}
-```
-
----
-
-## Validation
-
-FlowOps uses Jakarta Validation to validate incoming API requests.
-
-Validation annotations include:
-
-- `@NotBlank`
-- `@NotNull`
-- `@Email`
-- `@Valid`
-
-Invalid requests return HTTP `400 Bad Request`.
-
----
-
-## Exception Handling
-
-The application uses centralized exception handling through `@RestControllerAdvice`.
-
-Examples:
-
-| Exception | HTTP Status |
-|-----------|-------------|
-| TaskNotFoundException | 404 Not Found |
-| EmployeeNotFoundException | 404 Not Found |
-| InvalidTaskOperationException | 400 Bad Request |
-| MethodArgumentNotValidException | 400 Bad Request |
-
-This approach separates error handling from business logic.
-
----
-
-## Transactions
-
-FlowOps uses `@Transactional` for operations that modify existing persistent entities.
-
-Hibernate tracks changes to managed entities through dirty checking.
-
-```text
-Start Transaction
-       |
-       v
-Load Entity
-       |
-       v
-Modify Entity
-       |
-       v
-Hibernate Dirty Checking
-       |
-       v
-Database UPDATE
-       |
-       v
-Commit
-```
-
-This allows persistent entities to be updated without explicitly calling `save()` after every modification.
-
----
-
-## Database Migrations
-
-Flyway manages database schema evolution through versioned SQL migrations.
+Flyway manages database schema evolution through versioned migrations.
 
 Current migrations:
 
@@ -382,123 +245,39 @@ V1__create_initial_schema.sql
 V2__add_task_indexes.sql
 ```
 
-### V1 - Initial Schema
-
-Creates the main database tables:
-
-- employee
-- task
-
-Includes primary keys, constraints, and the relationship between tasks and employees.
-
-### V2 - Database Indexes
-
-Adds indexes for:
-
-- Assigned employee
-- Task status
-- Deadline
-
-These indexes support common query patterns, with the usual storage and write-performance tradeoffs.
-
-### Schema Validation
-
-Hibernate validates the existing database schema instead of modifying it automatically.
+Hibernate validates the database schema instead of automatically modifying it.
 
 ```properties
 spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.open-in-view=false
 ```
 
-Flyway is responsible for structural changes, while Hibernate manages entity persistence.
-
----
-
 ## Automated Testing
 
-FlowOps includes automated tests covering business rules, application services, REST endpoints, and database persistence.
+FlowOps includes automated tests covering domain behavior, services, REST endpoints, and database persistence.
 
-**Current result: 35 tests passing, with 0 failures and 0 errors.**
+**Current test suite: 36 tests.**
 
-### Testing Technologies
+Testing technologies:
 
-- JUnit for test execution and assertions
-- Mockito for mocking repository dependencies
-- Spring MockMvc for testing HTTP endpoints
-- Spring Boot Test for integration testing
-- PostgreSQL for persistence verification
+- JUnit
+- Mockito
+- Spring Boot Test
+- Spring MockMvc
+- PostgreSQL integration testing
 
-### Domain Tests
+Test coverage includes:
 
-Domain tests verify important business rules, including:
-
-- Initial task status
-- Employee assignment
-- Task initialization
-- Task completion
-- Task cancellation
-- Review approval
-- Review rejection
-- Invalid business operations
-- Overdue task detection
-
-These tests verify domain behavior independently of the database.
-
-### Service Tests
-
-Service tests use Mockito to simulate repository behavior.
-
-They verify operations such as:
-
-- Retrieving tasks
-- Finding tasks by ID
-- Handling nonexistent tasks
-- Starting tasks
-- Assigning employees
-- Handling nonexistent employees
-
-This allows service behavior to be tested without connecting to PostgreSQL.
-
-### Controller Tests
-
-Controller tests use Spring MockMvc to verify HTTP behavior.
-
-Covered operations include:
-
-- GET requests
-- POST requests
-- PATCH requests
+- Domain business rules
+- Task lifecycle operations
+- Service behavior
+- Repository interactions
+- HTTP responses
 - Request validation
 - Exception handling
-- HTTP status codes
-
-Examples of validated HTTP statuses:
-
-```text
-200 OK
-201 Created
-400 Bad Request
-404 Not Found
-```
-
-### Integration Testing
-
-An integration test verifies real database persistence.
-
-The test:
-
-1. Creates a new Task.
-2. Saves it using TaskRepository.
-3. Flushes pending changes to PostgreSQL.
-4. Clears the persistence context.
-5. Retrieves the Task from the database.
-6. Verifies that the persisted data matches the expected values.
-
-The integration test uses `@SpringBootTest` and `@Transactional`.
+- Database persistence
 
 ### Running Tests
-
-From the project root:
 
 Windows:
 
@@ -512,9 +291,7 @@ Linux / macOS:
 ./mvnw clean test
 ```
 
-The integration test requires a configured and accessible PostgreSQL database.
-
----
+The integration tests require an accessible PostgreSQL database and the appropriate environment variables.
 
 ## Local Configuration
 
@@ -522,41 +299,39 @@ The integration test requires a configured and accessible PostgreSQL database.
 
 - Java 21 or later
 - PostgreSQL
-- Maven Wrapper (included in the project)
+- Maven Wrapper
 
 ### Database
 
 Create a PostgreSQL database named:
 
-```text
-flowops
+```sql
+CREATE DATABASE flowops;
 ```
 
-Configure the application through environment variables.
+### Environment Variables
+
+Configure the following variables:
 
 | Variable | Description |
-|----------|-------------|
+|---|---|
 | DB_URL | PostgreSQL connection URL |
 | DB_USERNAME | Database username |
 | DB_PASSWORD | Database password |
+| JWT_SECRET | Base64-encoded JWT signing secret |
 
-Default database URL:
-
-```text
-jdbc:postgresql://localhost:5432/flowops
-```
-
-Example application properties:
+Example database configuration:
 
 ```properties
 spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/flowops}
 spring.datasource.username=${DB_USERNAME:postgres}
 spring.datasource.password=${DB_PASSWORD}
+security.jwt.secret=${JWT_SECRET}
 ```
 
-Database credentials must not be committed to version control.
+Never commit database credentials or JWT secrets to version control.
 
-After configuring the connection, start the application:
+### Run the Application
 
 Windows:
 
@@ -572,102 +347,35 @@ Linux / macOS:
 
 Flyway automatically applies pending migrations during application startup.
 
----
+## Project Roadmap
 
-## Project Evolution
+Completed:
 
-FlowOps has evolved through multiple development stages.
+- [x] REST API architecture
+- [x] Layered application structure
+- [x] DTOs and request validation
+- [x] Global exception handling
+- [x] PostgreSQL persistence
+- [x] Spring Data JPA and Hibernate
+- [x] Database relationships
+- [x] Transaction management
+- [x] Flyway migrations
+- [x] Automated tests
+- [x] JWT authentication
+- [x] BCrypt password hashing
+- [x] Role-based authorization
+- [x] OpenAPI and Swagger documentation
 
-```text
-Java + Object-Oriented Programming
-                 |
-                 v
-Spring Boot REST API
-                 |
-                 v
-DTOs and Validation
-                 |
-                 v
-Global Exception Handling
-                 |
-                 v
-Spring Data JPA
-                 |
-                 v
-Hibernate + PostgreSQL
-                 |
-                 v
-Entity Relationships
-                 |
-                 v
-Transactions
-                 |
-                 v
-Flyway Migrations
-                 |
-                 v
-Automated Testing
-```
+Planned:
 
-### Completed Stages
-
-- Java and object-oriented programming
-- Spring Boot REST API
-- Layered architecture
-- DTOs and validation
-- Global exception handling
-- PostgreSQL persistence
-- Spring Data JPA and Hibernate
-- Entity relationships
-- Transaction management
-- Flyway migrations
-- Database indexes
-- Automated unit tests
-- Controller tests
-- Persistence integration test
-
-### Planned Evolution
-
-- Spring Security and JWT authentication
-- Role-based authorization
-- Additional workflow capabilities
-- Docker and Docker Compose
-- Asynchronous messaging
-- CI/CD with GitHub Actions
-- Cloud deployment
-
----
-
-## Learning Objectives
-
-FlowOps is designed to reinforce practical backend development concepts, including:
-
-- Object-oriented programming
-- Software architecture
-- REST API design
-- Dependency injection
-- Domain modeling
-- Data validation
-- Exception handling
-- Relational databases
-- Object-relational mapping
-- Transactions
-- Database migrations
-- Automated testing
-- Dependency mocking
-- HTTP testing
-- Integration testing
-
-The project prioritizes practical implementation, maintainability, and incremental improvement.
-
----
+- [ ] Docker and Docker Compose
+- [ ] CI/CD pipeline
+- [ ] Cloud deployment
 
 ## Author
 
 **Leonardo Sironi**
 
-GitHub:
-https://github.com/Leonardo-Sironi
-
-LinkedIn:
-https://www.linkedin.com/in/leonardo-sironi/
+- GitHub: https://github.com/Leonardo-Sironi
+- LinkedIn: https://www.linkedin.com/in/leonardo-sironi/
+- Project: https://github.com/Leonardo-Sironi/flowops
